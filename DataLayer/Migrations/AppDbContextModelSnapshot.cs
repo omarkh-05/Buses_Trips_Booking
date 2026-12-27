@@ -18,9 +18,6 @@ namespace DataLayer.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("ProductVersion", "9.0.0")
-                .HasAnnotation("Proxies:ChangeTracking", false)
-                .HasAnnotation("Proxies:CheckEquality", false)
-                .HasAnnotation("Proxies:LazyLoading", true)
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -56,8 +53,10 @@ namespace DataLayer.Migrations
                     b.Property<byte>("DisabledCount")
                         .HasColumnType("tinyint");
 
+                    b.Property<bool>("IsCounted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("PaymentStatus")
-                        .HasMaxLength(20)
                         .HasColumnType("bit");
 
                     b.Property<string>("PhoneNumber")
@@ -312,6 +311,13 @@ namespace DataLayer.Migrations
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Discription")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<double>("DistanceKm")
+                        .HasColumnType("float");
+
                     b.Property<string>("Email")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -321,8 +327,18 @@ namespace DataLayer.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("ImgUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<decimal>("MoneySpent")
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<int>("NumberOfCountryVisited")
+                        .HasColumnType("int");
 
                     b.Property<string>("Password")
                         .IsRequired()
@@ -333,6 +349,20 @@ namespace DataLayer.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("RefreshTokenExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefreshTokenHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RefreshTokenRevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("CustomerID");
 
@@ -561,6 +591,40 @@ namespace DataLayer.Migrations
                     b.ToTable("Tickets");
                 });
 
+            modelBuilder.Entity("ModelsLayer.TripTimes", b =>
+                {
+                    b.Property<short>("TripTimeID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("TripTimeID"));
+
+                    b.Property<TimeSpan?>("Time1")
+                        .HasColumnType("time1");
+
+                    b.Property<TimeSpan?>("Time2")
+                        .HasColumnType("time2");
+
+                    b.Property<TimeSpan?>("Time3")
+                        .HasColumnType("time3");
+
+                    b.Property<TimeSpan?>("Time4")
+                        .HasColumnType("time4");
+
+                    b.Property<TimeSpan?>("Time5")
+                        .HasColumnType("time5");
+
+                    b.Property<TimeSpan?>("Time6")
+                        .HasColumnType("time6");
+
+                    b.Property<TimeSpan?>("Time7")
+                        .HasColumnType("time7");
+
+                    b.HasKey("TripTimeID");
+
+                    b.ToTable("TripTimes");
+                });
+
             modelBuilder.Entity("ModelsLayer.Trips", b =>
                 {
                     b.Property<int>("TripID")
@@ -611,6 +675,9 @@ namespace DataLayer.Migrations
                         .HasMaxLength(70)
                         .HasColumnType("nvarchar(70)");
 
+                    b.Property<short>("TripTimeID")
+                        .HasColumnType("smallint");
+
                     b.HasKey("TripID");
 
                     b.HasIndex("BusID");
@@ -618,6 +685,8 @@ namespace DataLayer.Migrations
                     b.HasIndex("CreatedByUserID");
 
                     b.HasIndex("RouteID");
+
+                    b.HasIndex("TripTimeID");
 
                     b.ToTable("Trips");
                 });
@@ -836,11 +905,19 @@ namespace DataLayer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ModelsLayer.TripTimes", "TripTimes")
+                        .WithMany("Trips")
+                        .HasForeignKey("TripTimeID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Bus");
 
                     b.Navigation("CreatedByUser");
 
                     b.Navigation("Route");
+
+                    b.Navigation("TripTimes");
                 });
 
             modelBuilder.Entity("ModelsLayer.Bookings", b =>
@@ -891,6 +968,11 @@ namespace DataLayer.Migrations
                     b.Navigation("RoutePrice");
 
                     b.Navigation("Trip");
+                });
+
+            modelBuilder.Entity("ModelsLayer.TripTimes", b =>
+                {
+                    b.Navigation("Trips");
                 });
 
             modelBuilder.Entity("ModelsLayer.Trips", b =>

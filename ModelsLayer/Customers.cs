@@ -22,7 +22,7 @@ namespace ModelsLayer
 
         [MaxLength(100)]
 
-        public string? Email { get; set; }
+        public string? Email { get; set; } = null;
 
         [ForeignKey("CustomerCountry")]
         public short CountryId { get; set; }
@@ -33,6 +33,28 @@ namespace ModelsLayer
         public string Password { get; set; }
 
         public bool IsActive { get; set; }
+
+        [Required, MaxLength(100)]
+        public string Role { get; set; } = "Customer";
+
+        public int NumberOfCountryVisited { get; set; } = 0;
+
+        [Column(TypeName = "decimal(8,2)")]
+        public decimal MoneySpent { get; set; } = 0;
+
+        public double DistanceKm { get; set; } = 0;
+
+        [MaxLength(1000)]
+        public string? Discription { get; set; } = null;
+
+        [MaxLength(300)]
+        public string? ImgUrl { get; set; } = null;
+
+
+        // ===== إضافة الحقول الخاصة بالـ Refresh Token =====
+        public string? RefreshTokenHash { get; set; }          // Hash للـ Refresh Token
+        public DateTime? RefreshTokenExpiresAt { get; set; }  // تاريخ انتهاء الصلاحية
+        public DateTime? RefreshTokenRevokedAt { get; set; }  // متى تم إلغاء التوكن (logout)
 
         // Navigation
         [JsonIgnore]

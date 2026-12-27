@@ -47,7 +47,9 @@ namespace DataLayer
                     return false;
 
                 db.Entry(oldCustomer).CurrentValues.SetValues(customer);
-
+                db.Entry(oldCustomer).Property(c => c.DistanceKm).IsModified = true; // سوينا الحركة هاي عشانهم قيم عددية فقط ومهم تعديلهم لانه بدونهم حتى لو القيمة ما اتغيرت بضل يعتبرهم مش متعدلين
+                db.Entry(oldCustomer).Property(c => c.MoneySpent).IsModified = true;
+                db.Entry(oldCustomer).Property(c => c.NumberOfCountryVisited).IsModified = true;
                 return db.SaveChanges() > 0;
             }
             catch (Exception ex)
@@ -159,6 +161,29 @@ namespace DataLayer
                     errorMessage += "\nInner Exception: " + ex.InnerException.Message;
 
                 EventLog.WriteEntry("Application", "GetCustomerByID Error: " + errorMessage, EventLogEntryType.Error);
+
+                return null;
+            }
+        }
+
+        // GET BY Phone Number
+        public static async Task<Customers?> GetCustomerByPhoneNumber(string phoneNumber)
+        {
+            try
+            {
+                using var db = new AppDbContext();
+
+                return await db.Customers
+                               .Include(c => c.CustomerCountry)
+                               .FirstOrDefaultAsync(c => c.PhoneNumber == phoneNumber);
+            }
+            catch (Exception ex)
+            {
+                var errorMessage = ex.Message;
+                if (ex.InnerException != null)
+                    errorMessage += "\nInner Exception: " + ex.InnerException.Message;
+
+                EventLog.WriteEntry("Application", "GetCustomerByPhoneNumber Error: " + errorMessage, EventLogEntryType.Error);
 
                 return null;
             }
