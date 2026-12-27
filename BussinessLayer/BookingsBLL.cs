@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 
 namespace BussinessLayer
 {
+     /// <summary>Contract of the booking business service used by the REST controller.</summary>
      public interface IBookingsBLL
     {
      //   bool Add();
@@ -30,6 +31,7 @@ namespace BussinessLayer
         Task<(bool Success, string? ErrorMessage)> UpdateCustomerStats(Customers customer);
     }
 
+    /// <summary>Business rules for bookings: pricing, ownership checks, customer statistics and transactional saving.</summary>
     public class BookingsBLL : IBookingsBLL
     {
         private enum enMode { AddMode = 1, UpdateMode = 2 }
@@ -78,6 +80,10 @@ namespace BussinessLayer
         // Get all bookings as DataTable
         public static Task<DataTable> GetAllBookings() => BookingsDLL.GetAllBookings();
 
+        /// <summary>Gets the bookings of a customer as display DTOs.</summary>
+        /// <param name="CustomerID">Customer id.</param>
+        /// <returns>List of <c>BooksDTO</c> (empty when there are none).</returns>
+        /// <remarks>Side effect: each booking's <c>Status</c> is recomputed from the travel date (past = <c>Done</c>, within 2 days = <c>Soon</c>, later = <c>On Going</c>) and saved when it changed.</remarks>
         public async Task<List<BooksDTO>> GetAllBooksDTOForCustomer(int CustomerID) => await BookingsDLL.GetAllBooksDTOForCustomer(CustomerID);
 
         public static async Task<List<Trip_IDName>> GetInterNationalTripsName() => await TripBLL.GetInterNationalTripsName();
@@ -105,6 +111,13 @@ namespace BussinessLayer
             }
         }
 
+        /// <summary>Computes the booking price: adults and disabled passengers pay the full trip price, children pay 50%.</summary>
+        /// <param name="TripName">Unique trip name.</param>
+        /// <param name="adultCount">Number of adult passengers.</param>
+        /// <param name="childCount">Number of child passengers (half price).</param>
+        /// <param name="disabledCount">Number of passengers with disabilities (full price).</param>
+        /// <returns>The total amount.</returns>
+        /// <exception cref="System.ArgumentException">No trip exists with that name.</exception>
         public async Task<decimal> CalculateTotalAmount(string TripName , decimal adultCount, decimal childCount, decimal disabledCount)
         {
 
@@ -126,11 +139,19 @@ namespace BussinessLayer
         public static async Task<List<Bookings>?> GetBookingByCustomerID(int customerId) => await BookingsDLL.GetBookingByCustomerID(customerId);
 
 
+        /// <summary>Checks that a booking belongs to a customer.</summary>
+        /// <param name="bookingId">Booking id.</param>
+        /// <param name="customerId">Customer id taken from the JWT.</param>
+        /// <returns><c>true</c> when the booking is owned by the customer.</returns>
         public async Task<bool> IsBookingOwnedByCustomer(int bookingId, int customerId)
         {
             return await BookingsDLL.IsBookingOwnedByCustomer(bookingId, customerId);
         }
 
+        /// <summary>Adds completed, not-yet-counted bookings to the customer's statistics.</summary>
+        /// <param name="customer">The customer to update.</param>
+        /// <returns>A tuple: <c>Success</c> and an <c>ErrorMessage</c> when it failed. Finishing with no change is a success.</returns>
+        /// <remarks>For each booking with status <c>Done</c> and <c>IsCounted == false</c>: MoneySpent += TotalAmount, DistanceKm += route distance, NumberOfCountryVisited += 1 for non-national trips, then the booking is marked counted.</remarks>
         public async Task<(bool Success, string? ErrorMessage)> UpdateCustomerStats(Customers customer)
         {
             try
@@ -176,6 +197,11 @@ namespace BussinessLayer
         }
 
 
+        /// <summary>Saves a booking, its tickets and its payment atomically.</summary>
+        /// <param name="bookings">Booking to create.</param>
+        /// <param name="tickets">Tickets (one per passenger/seat).</param>
+        /// <param name="payment">Optional payment record.</param>
+        /// <returns><c>true</c> if the transaction committed; <c>false</c> otherwise (the error is logged).</returns>
         public async Task<bool> SaveCompleteAsync(Bookings bookings ,List<Tickets> tickets, Payments payment)
         {
             return await BookingsDLL.SaveBookingWithTicketsAndPaymentAsync(bookings, tickets, payment);

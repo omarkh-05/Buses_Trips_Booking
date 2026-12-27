@@ -1,0 +1,5 @@
+<map id="BussinessLayer.IAuthService" name="BussinessLayer.IAuthService">
+<area shape="rect" id="Node000001" title="Contract of the authentication service used by AuthController." alt="" coords="15,5,215,131"/>
+<area shape="rect" id="Node000002" href="$classBussinessLayer_1_1AuthServiceBLL.html" title="Implements registration, login, refresh&#45;token rotation and logout using BCrypt password hashing and H..." alt="" coords="5,179,224,384"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="117,144,117,178,112,178,112,144"/>
+</map>

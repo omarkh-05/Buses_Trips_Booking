@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 
 namespace BussinessLayer
 {
+    /// <summary>Contract of the authentication service used by <c>AuthController</c>.</summary>
     public interface IAuthService
     {
         Task<TokenResponse> LoginAsync(LoginRequest request);
@@ -26,17 +27,29 @@ namespace BussinessLayer
         Task<bool> LogoutAsync(string refreshToken, LogoutRequest request);
     }
 
+    /// <summary>
+    /// Implements registration, login, refresh-token rotation and logout using BCrypt password hashing and
+    /// HS256-signed JWT access tokens (issuer <c>BusBookingSystem</c>, audience <c>BusBookingUsers</c>).
+    /// </summary>
     public class AuthServiceBLL : IAuthService
     {
         private readonly IConfiguration _configuration;
         private readonly ICustomersBLL _customers;
 
+        /// <summary>Creates the service.</summary>
+        /// <param name="configuration">Application configuration; the key <c>BusBooking_JWT_Key</c> holds the signing secret.</param>
+        /// <param name="customers">Customer business service used to read and update customers.</param>
         public AuthServiceBLL(IConfiguration configuration, ICustomersBLL customers)
         {
             _configuration = configuration;
             _customers = customers;
         }
 
+        /// <summary>Validates credentials and issues an access token (30 min) and a refresh token (7 days).</summary>
+        /// <param name="request">Phone number and password.</param>
+        /// <returns>A <c>TokenResponse</c> with both tokens. The refresh token hash and expiry are stored on the customer.</returns>
+        /// <exception cref="System.UnauthorizedAccessException">Unknown phone number or wrong password.</exception>
+        /// <exception cref="System.Exception">Phone number or password is blank ("Invalid data"), or the JWT secret is not configured.</exception>
         public async Task<TokenResponse> LoginAsync(LoginRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.PhoneNumber) ||
@@ -67,6 +80,9 @@ namespace BussinessLayer
             };
         }
 
+        /// <summary>Creates a customer with a BCrypt-hashed password, role <c>Client</c> and <c>IsActive = true</c>.</summary>
+        /// <param name="request">Registration data. Name, phone, password, date of birth and a country id of at least 1 are required.</param>
+        /// <remarks>All exceptions (invalid data, duplicate phone number, database errors) are caught and written to the Windows Event Log (source <c>Application</c>); the method therefore never throws.</remarks>
         public async Task RegisterAsync(RegisterRequest request)
         {
             try {
@@ -131,6 +147,11 @@ namespace BussinessLayer
             };
         }*/
 
+        /// <summary>Validates the refresh token and returns a new access token and a new (rotated) refresh token.</summary>
+        /// <param name="refreshToken">Plain refresh token read from the HttpOnly cookie.</param>
+        /// <param name="phoneNumber">Phone number identifying the customer.</param>
+        /// <returns>A new <c>TokenResponse</c>; the stored hash and expiry are replaced.</returns>
+        /// <exception cref="System.UnauthorizedAccessException">Customer not found, token revoked, expired, or its hash does not match.</exception>
         public async Task<TokenResponse> RefreshAsync(string refreshToken, string phoneNumber)
         {
             // جلب العميل بواسطة refresh token hash
@@ -166,6 +187,10 @@ namespace BussinessLayer
             };
         }
 
+        /// <summary>Revokes the customer's refresh token by setting <c>RefreshTokenRevokedAt</c>.</summary>
+        /// <param name="refreshToken">Plain refresh token from the cookie.</param>
+        /// <param name="request">Logout request holding the phone number.</param>
+        /// <returns><c>true</c> when the token matched and was revoked; otherwise <c>false</c>.</returns>
         public async Task<bool> LogoutAsync(string refreshToken, LogoutRequest request)
         {
             var client = await _customers.GetGetCustomerByPhoneNumber(request.PhoneNumber);
@@ -190,6 +215,10 @@ namespace BussinessLayer
 
 
         // ================== Private Helpers ==================
+        /// <summary>Builds a signed JWT with the customer id, phone number and role claims, valid for 30 minutes.</summary>
+        /// <param name="client">The authenticated customer.</param>
+        /// <returns>The serialized JWT.</returns>
+        /// <exception cref="System.Exception">The configuration key <c>BusBooking_JWT_Key</c> is missing or blank.</exception>
         private string GenerateAccessToken(Customers client)
         {
             var claims = new[]
@@ -218,6 +247,8 @@ namespace BussinessLayer
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
+        /// <summary>Generates a cryptographically random 64-byte refresh token encoded as Base64.</summary>
+        /// <returns>The refresh token string.</returns>
         private static string GenerateRefreshToken()
         {
             var bytes = new byte[64];

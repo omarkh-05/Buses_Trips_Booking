@@ -1,0 +1,9 @@
+<map id="BusBookingRestApi.Controllers.BusBookingRestController" name="BusBookingRestApi.Controllers.BusBookingRestController">
+<area shape="rect" id="Node000001" title="Main REST controller of the system (api/BusBookingRest): customer profile, trips, booking and tickets..." alt="" coords="159,333,379,613"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,105,116,171"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="83,182,130,269,169,331,165,334,125,272,78,184"/>
+<area shape="rect" id="Node000003" href="$interfaceBussinessLayer_1_1ICustomersBLL.html" title=" " alt="" coords="140,5,397,271"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="271,271,271,317,266,317,266,271"/>
+<area shape="rect" id="Node000004" href="$interfaceBussinessLayer_1_1IBookingsBLL.html" title="Contract of the booking business service used by the REST controller." alt="" coords="422,65,651,211"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="481,212,391,324,387,321,477,209"/>
+</map>

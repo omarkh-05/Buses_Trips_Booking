@@ -1,0 +1,7 @@
+<map id="BusBookingRestApi.Controllers.AuthController" name="BusBookingRestApi.Controllers.AuthController">
+<area shape="rect" id="Node000001" title="REST controller for authentication: registration, login, access&#45;token refresh and logout...." alt="" coords="40,193,260,353"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,35,116,101"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="82,112,118,192,113,194,78,114"/>
+<area shape="rect" id="Node000003" href="$interfaceBussinessLayer_1_1IAuthService.html" title="Contract of the authentication service used by AuthController." alt="" coords="141,5,341,131"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="216,132,194,180,189,177,211,130"/>
+</map>

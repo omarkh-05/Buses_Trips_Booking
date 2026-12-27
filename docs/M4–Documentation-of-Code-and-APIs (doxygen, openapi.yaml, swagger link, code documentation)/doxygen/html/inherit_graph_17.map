@@ -1,0 +1,7 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,45,124,70"/>
+<area shape="rect" id="Node000001" href="$classBusBookingRestApi_1_1Controllers_1_1AuthController.html" title="REST controller for authentication: registration, login, access&#45;token refresh and logout...." alt="" coords="172,5,400,45"/>
+<area shape="poly" id="edge5_Node000000_Node000001" title=" " alt="" coords="137,44,171,39,172,44,138,50"/>
+<area shape="rect" id="Node000002" href="$classBusBookingRestApi_1_1Controllers_1_1BusBookingRestController.html" title="Main REST controller of the system (api/BusBookingRest): customer profile, trips, booking and tickets..." alt="" coords="172,69,400,109"/>
+<area shape="poly" id="edge6_Node000000_Node000002" title=" " alt="" coords="138,65,172,70,171,75,137,70"/>
+</map>

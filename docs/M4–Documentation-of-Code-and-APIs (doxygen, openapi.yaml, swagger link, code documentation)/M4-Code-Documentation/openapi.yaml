@@ -1,0 +1,1047 @@
+openapi: 3.0.3
+info:
+  title: Buses Trips Booking REST API
+  version: 1.0.0
+  description: 'REST API of the Buses Trips Booking system (ASP.NET Core, .NET 9). Authentication: JWT bearer access token
+    (30 min) + refresh token in an HttpOnly cookie (7 days). JSON property names are camelCase (System.Text.Json defaults).
+    Error bodies are plain-text strings unless stated otherwise.
+
+
+    Document produced for course milestone M4 from the actual controllers in `BusBookingRestApi/Controllers`.'
+servers:
+- url: https://localhost:7018
+  description: Default address hard-coded in the desktop client (HttpClientHelper)
+tags:
+- name: Auth
+- name: Customer
+- name: Trips
+- name: Booking
+- name: Countries
+paths:
+  /api/Auth/Login:
+    post:
+      tags:
+      - Auth
+      summary: Log in
+      description: Verifies phone number + password (BCrypt), returns an access token and sets the HttpOnly cookie `refreshToken`.
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+          headers:
+            Set-Cookie:
+              description: refreshToken=...; HttpOnly; Path=/; Expires=+7 days
+              schema:
+                type: string
+        '400':
+          description: Phone number or password is empty.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Phone number and password are required
+        '404':
+          description: Unknown phone number or wrong password.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Invalid credentials
+        '429': &id001
+          description: Rate limit exceeded on the AuthLimiter policy (5 requests / 2 minutes per client IP).
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Too many login attempts. Please try again later.
+  /api/Auth/Register:
+    post:
+      tags:
+      - Auth
+      summary: Register a customer
+      description: 'Creates a customer with role `Client`. Known behaviour: duplicate phone numbers and other service errors
+        are swallowed and logged, so 200 is still returned.'
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: Registration request accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Body is null or fails validation (ProblemDetails JSON from [ApiController], or plain text "Invalid
+            registration data").
+          content:
+            application/problem+json:
+              schema:
+                type: object
+            text/plain:
+              schema:
+                type: string
+        '429': *id001
+  /api/Auth/Refresh:
+    post:
+      tags:
+      - Auth
+      summary: Refresh the access token
+      description: Reads the refresh token from the `refreshToken` cookie, validates it, rotates it (new cookie) and returns
+        a new access token.
+      operationId: refresh
+      security:
+      - refreshCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: New access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessTokenResponse'
+          headers:
+            Set-Cookie:
+              description: Rotated refreshToken cookie.
+              schema:
+                type: string
+        '400':
+          description: Phone number is empty.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Phone number is required
+        '401':
+          description: Cookie missing, or token invalid / revoked / expired.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Refresh token expired
+        '429': *id001
+  /api/Auth/Logout:
+    post:
+      tags:
+      - Auth
+      summary: Log out
+      description: Revokes the refresh token and deletes the cookie. If the cookie is missing an unhandled UnauthorizedAccessException
+        is thrown (HTTP 500).
+      operationId: logout
+      security:
+      - refreshCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+      responses:
+        '200':
+          description: Logged out.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Logged out successfully
+        '400':
+          description: Phone number empty, or the token could not be validated.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Logout Error Try Again
+        '500':
+          description: Refresh-token cookie missing (unhandled exception).
+  /api/BusBookingRest/MyProfile:
+    get:
+      tags:
+      - Customer
+      summary: Get my profile
+      description: Returns the authenticated customer and refreshes statistics (completed bookings are added to moneySpent,
+        distanceKm, numberOfCountryVisited).
+      operationId: getProfile
+      security: &id002
+      - bearerAuth: []
+      responses:
+        '200':
+          description: The customer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          description: Invalid token or failed statistics update.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: invalid token
+        '401': &id003
+          description: Missing, expired or invalid JWT access token (empty body, produced by the JWT middleware).
+        '403': &id004
+          description: Authenticated but not allowed (policy ClientOwnerOrAdmin failed, role is not Admin, or the booking
+            belongs to another customer). Empty body.
+        '404':
+          description: Customer not found.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Customer not found
+  /api/BusBookingRest/UpdateProfile:
+    put:
+      tags:
+      - Customer
+      summary: Update my profile
+      operationId: updateProfile
+      security: *id002
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileForm'
+      responses:
+        '200':
+          description: Updated customer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          description: Invalid token, invalid image or failed update.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Update failed or invalid image
+        '401': *id003
+        '403': *id004
+        '404':
+          description: Customer not found.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Customer not found
+  /api/BusBookingRest/GetCustomerImage/{fileName}:
+    get:
+      tags:
+      - Customer
+      summary: Get a profile image
+      operationId: getCustomerImage
+      parameters:
+      - name: fileName
+        in: path
+        required: true
+        description: Stored file name (GUID + extension).
+        schema:
+          type: string
+        example: 3f2c9a.jpg
+      responses:
+        '200':
+          description: Image bytes.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: File does not exist (empty body).
+  /api/BusBookingRest/GetAllTrips:
+    get:
+      tags:
+      - Trips
+      summary: List all trips
+      operationId: getAllTrips
+      responses:
+        '200':
+          description: Trips.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TripDTO'
+        '404':
+          description: No trips.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: No trips found
+  /api/BusBookingRest/GetNationalTrips:
+    get:
+      tags:
+      - Trips
+      summary: List national trips (status On Going)
+      operationId: getNationalTrips
+      responses:
+        '200':
+          description: Trips.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TripIdName'
+        '404':
+          description: None.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: No National Trips found
+  /api/BusBookingRest/GetInternationalTrips:
+    get:
+      tags:
+      - Trips
+      summary: List international trips (status On Going)
+      operationId: getInternationalTrips
+      responses:
+        '200':
+          description: Trips.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TripIdName'
+        '404':
+          description: None.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: No International Trips found
+  /api/BusBookingRest/GetAllTripTimes/{tripTimeId}:
+    get:
+      tags:
+      - Trips
+      summary: Departure times of a trip schedule
+      operationId: getAllTripTimes
+      parameters:
+      - name: tripTimeId
+        in: path
+        required: true
+        description: TripTimes row id.
+        schema:
+          type: integer
+          format: int32
+        example: 1
+      responses:
+        '200':
+          description: Times (HH:mm).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              example:
+              - 08:00
+              - '12:30'
+        '404':
+          description: No times.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: No Trip Times Found
+  /api/BusBookingRest/GetTripName/{TripName}:
+    get:
+      tags:
+      - Trips
+      summary: Trip id from its name
+      operationId: getTripIdByName
+      parameters:
+      - name: TripName
+        in: path
+        required: true
+        description: Unique trip name.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Trip id.
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Empty name, or no trip with that name (id 0).
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Trip Equal 0
+  /api/BusBookingRest/GetMoneyAmount:
+    post:
+      tags:
+      - Trips
+      summary: Calculate the total price
+      description: adults and disabled passengers pay the full price; children pay 50%. Throws ArgumentException (HTTP 500)
+        if the trip name does not exist.
+      operationId: getMoneyAmount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculateTotalTripAmount'
+            example:
+              tripName: Amman-Aqaba 08:00
+              adultCount: 2
+              childCount: 1
+              disabledCount: 0
+      responses:
+        '200':
+          description: Total amount.
+          content:
+            application/json:
+              schema:
+                type: number
+                format: decimal
+              example: 12.5
+        '400':
+          description: All counts are zero and the name is empty.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: No Content
+        '500':
+          description: Trip name not found (unhandled ArgumentException).
+  /api/BusBookingRest/GetTripDTOByName/{TripName}:
+    get:
+      tags:
+      - Trips
+      summary: Trip details by name (Admin)
+      operationId: getTripDTOByName
+      security: *id002
+      parameters:
+      - name: TripName
+        in: path
+        required: true
+        description: Trip name.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Trip.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripDTO'
+        '401': *id003
+        '403': *id004
+        '404':
+          description: Not found.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: No trip found
+  /api/BusBookingRest/BookFromClient:
+    post:
+      tags:
+      - Booking
+      summary: Create a booking with tickets and payment (one transaction)
+      description: The customer id comes from the JWT. Fails (400) when the trip does not exist or `availableSeats` is lower
+        than the number of tickets; the transaction is rolled back.
+      operationId: bookFromClient
+      security: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteBookingDTO'
+      responses:
+        '201':
+          description: Booking created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResponseDTO'
+              example:
+                bookingID: 0
+        '400':
+          description: Incomplete payload or transaction failed.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Error while saving booking
+        '401': *id003
+  /api/BusBookingRest/GetAllBooksForCustomer:
+    get:
+      tags:
+      - Booking
+      summary: My bookings
+      description: Also recomputes each booking status from its travel date (Done / Soon / On Going).
+      operationId: getAllBooksForCustomer
+      security: *id002
+      responses:
+        '200':
+          description: Bookings.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BooksDTO'
+        '400':
+          description: Invalid token.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Invalid token.
+        '401': *id003
+        '404':
+          description: No bookings.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: No trips found
+  /api/BusBookingRest/GetTicketsForBooking/{bookingId}:
+    get:
+      tags:
+      - Booking
+      summary: Tickets of one of my bookings
+      operationId: getTicketsForBooking
+      security: *id002
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        description: Booking id.
+        schema:
+          type: integer
+          format: int32
+        example: 12
+      responses:
+        '200':
+          description: Tickets.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TicketsDTO'
+        '400':
+          description: Invalid token.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: Invalid token.
+        '401': *id003
+        '403': *id004
+        '404':
+          description: No tickets.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: No tickets found for this booking.
+  /api/BusBookingRest/GetBookedSeats/{tripId}:
+    get:
+      tags:
+      - Booking
+      summary: Seat numbers already booked on a trip
+      operationId: getBookedSeats
+      parameters:
+      - name: tripId
+        in: path
+        required: true
+        description: Trip id.
+        schema:
+          type: integer
+          format: int32
+        example: 5
+      responses:
+        '200':
+          description: Seat numbers.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: integer
+                  minimum: 0
+                  maximum: 255
+              example:
+              - 1
+              - 2
+              - 7
+        '404':
+          description: No booked seats.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: No Booked Seats found
+  /api/BusBookingRest/GetCountries:
+    get:
+      tags:
+      - Countries
+      summary: List countries
+      operationId: getCountries
+      responses:
+        '200':
+          description: Countries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Country'
+  /api/BusBookingRest/GetCountrNameById/{countryId}:
+    get:
+      tags:
+      - Countries
+      summary: Country name by id
+      operationId: getCountryNameById
+      parameters:
+      - name: countryId
+        in: path
+        required: true
+        description: Country id.
+        schema:
+          type: integer
+          format: int32
+        example: 1
+      responses:
+        '200':
+          description: Name (null if unknown).
+          content:
+            application/json:
+              schema:
+                type: string
+                nullable: true
+              example: Jordan
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refreshToken
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+      - phoneNumber
+      - password
+      properties:
+        phoneNumber:
+          type: string
+          example: 0791234567
+        password:
+          type: string
+          format: password
+          example: MyP@ssw0rd
+    RegisterRequest:
+      type: object
+      required:
+      - fullName
+      - phoneNumber
+      - countryId
+      - dateOfBirth
+      - password
+      properties:
+        fullName:
+          type: string
+          maxLength: 100
+          example: Omar Khaled
+        phoneNumber:
+          type: string
+          maxLength: 20
+          example: 0791234567
+        email:
+          type: string
+          format: email
+          maxLength: 100
+          nullable: true
+          example: omar@example.com
+        countryId:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 1
+          description: Id from GET /GetCountries.
+        dateOfBirth:
+          type: string
+          format: date-time
+          example: '2000-05-20T00:00:00'
+        password:
+          type: string
+          format: password
+          minLength: 6
+          example: MyP@ssw0rd
+    RefreshRequest:
+      type: object
+      required:
+      - phoneNumber
+      properties:
+        phoneNumber:
+          type: string
+          example: 0791234567
+    LogoutRequest:
+      type: object
+      required:
+      - phoneNumber
+      properties:
+        phoneNumber:
+          type: string
+          example: 0791234567
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: 'JWT, valid 30 minutes (claims: NameIdentifier, MobilePhone, Role; issuer BusBookingSystem; audience
+            BusBookingUsers).'
+        refreshToken:
+          type: string
+          description: Random 64-byte Base64 token, valid 7 days. Also set in the HttpOnly cookie "refreshToken".
+    AccessTokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: User registered successfully
+    Customer:
+      type: object
+      description: 'Customers entity as serialized by the API. NOTE: it currently includes the password hash and refresh-token
+        fields (see docs: Known issues).'
+      properties:
+        customerID:
+          type: integer
+        fullName:
+          type: string
+        phoneNumber:
+          type: string
+        email:
+          type: string
+          nullable: true
+        countryId:
+          type: integer
+        dateOfBirth:
+          type: string
+          format: date-time
+        password:
+          type: string
+          description: BCrypt hash (exposed by current implementation).
+        isActive:
+          type: boolean
+        role:
+          type: string
+          example: Client
+        numberOfCountryVisited:
+          type: integer
+        moneySpent:
+          type: number
+          format: decimal
+        distanceKm:
+          type: number
+          format: double
+        discription:
+          type: string
+          nullable: true
+        imgUrl:
+          type: string
+          nullable: true
+          example: /images/customers/3f2c...e1.jpg
+        refreshTokenHash:
+          type: string
+          nullable: true
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        refreshTokenRevokedAt:
+          type: string
+          format: date-time
+          nullable: true
+    UpdateProfileForm:
+      type: object
+      required:
+      - fullName
+      - phoneNumber
+      properties:
+        fullName:
+          type: string
+        phoneNumber:
+          type: string
+        email:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        image:
+          type: string
+          format: binary
+          description: Optional. .jpg .jpeg .png .gif .webp, max 5 MB.
+    TripDTO:
+      type: object
+      properties:
+        tripID:
+          type: integer
+        isInternational:
+          type: boolean
+        tripDate:
+          type: string
+          format: date-time
+        departureTime:
+          type: string
+          example: 08:00:00
+        arrivalTime:
+          type: string
+          example: '10:30:00'
+        price:
+          type: number
+          format: decimal
+          example: 7.5
+        availableSeats:
+          type: integer
+          minimum: 0
+          maximum: 255
+        status:
+          type: string
+          example: On Going
+        route:
+          type: string
+          example: Amman - Aqaba
+        bus:
+          type: string
+        tripName:
+          type: string
+        class:
+          type: string
+          example: VIP
+        createdByUser:
+          type: string
+    TripIdName:
+      type: object
+      properties:
+        tripId:
+          type: integer
+        tripName:
+          type: string
+        availableSeats:
+          type: integer
+        tripTimesId:
+          type: integer
+    CalculateTotalTripAmount:
+      type: object
+      properties:
+        tripName:
+          type: string
+          example: Amman-Aqaba 08:00
+        adultCount:
+          type: integer
+          minimum: 0
+        childCount:
+          type: integer
+          minimum: 0
+        disabledCount:
+          type: integer
+          minimum: 0
+    BookingInput:
+      type: object
+      description: Bookings entity (navigation properties omitted). customerID is ignored and replaced by the id in the JWT.
+      required:
+      - travelDate
+      - class
+      - status
+      - travelType
+      - tripID
+      properties:
+        travelDate:
+          type: string
+          format: date-time
+        class:
+          type: string
+          maxLength: 50
+          example: VIP
+        adultCount:
+          type: integer
+        childCount:
+          type: integer
+        disabledCount:
+          type: integer
+        phoneNumber:
+          type: string
+        status:
+          type: string
+          maxLength: 20
+          example: On Going
+        travelType:
+          type: string
+          example: National
+        paymentStatus:
+          type: boolean
+        totalAmount:
+          type: number
+          format: decimal
+          example: 22.5
+        tripID:
+          type: integer
+        customerID:
+          type: integer
+          nullable: true
+          description: Ignored.
+    TicketInput:
+      type: object
+      required:
+      - qrCode
+      properties:
+        passengerName:
+          type: string
+          maxLength: 100
+        passengerGender:
+          type: string
+          maxLength: 10
+        nationalID:
+          type: string
+          maxLength: 20
+        issueDate:
+          type: string
+          format: date-time
+        seatNumber:
+          type: integer
+          minimum: 0
+          maximum: 255
+        qrCode:
+          type: string
+          maxLength: 100
+          description: Unique GUID generated by the client.
+        personType:
+          type: string
+          maxLength: 20
+          example: Adult
+    PaymentInput:
+      type: object
+      required:
+      - paymentMethod
+      properties:
+        amount:
+          type: number
+          format: decimal
+        paymentMethod:
+          type: string
+          maxLength: 50
+          example: Cash
+        transactionDate:
+          type: string
+          format: date-time
+        isRefunded:
+          type: boolean
+    CompleteBookingDTO:
+      type: object
+      required:
+      - booking
+      - tickets
+      properties:
+        booking:
+          $ref: '#/components/schemas/BookingInput'
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketInput'
+        payments:
+          $ref: '#/components/schemas/PaymentInput'
+    BookingResponseDTO:
+      type: object
+      properties:
+        bookingID:
+          type: integer
+          description: Currently always 0 (the implementation returns an empty object).
+    BooksDTO:
+      type: object
+      properties:
+        bookingID:
+          type: integer
+        tripName:
+          type: string
+        travelDate:
+          type: string
+          format: date-time
+        class:
+          type: string
+        passengerCount:
+          type: integer
+        phoneNumber:
+          type: string
+        status:
+          type: string
+          example: Soon
+        travelType:
+          type: string
+        paymentStatus:
+          type: boolean
+        totalAmount:
+          type: number
+          format: decimal
+    TicketsDTO:
+      type: object
+      properties:
+        ticketID:
+          type: integer
+        passengerName:
+          type: string
+        passengerGender:
+          type: string
+        nationalID:
+          type: string
+        issueDate:
+          type: string
+          format: date-time
+        seatNumber:
+          type: integer
+        qrCode:
+          type: string
+        personType:
+          type: string
+        bookingID:
+          type: integer
+    Country:
+      type: object
+      properties:
+        countryID:
+          type: integer
+        countryName:
+          type: string

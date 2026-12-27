@@ -265,6 +265,10 @@ namespace DataLayer
         }
 
 
+        /// <summary>Checks in the database that a booking belongs to a customer.</summary>
+        /// <param name="bookingId">Booking id.</param>
+        /// <param name="customerId">Customer id.</param>
+        /// <returns><c>true</c> when a matching booking exists.</returns>
         public static async Task<bool> IsBookingOwnedByCustomer(int bookingId,int customerId)
         {
             try
@@ -283,6 +287,11 @@ namespace DataLayer
             }
         }
 
+        /// <summary>Persists a booking, its tickets, the seat deduction and the payment inside one EF Core transaction.</summary>
+        /// <param name="booking">Booking to insert (or update when <c>BookingID &gt; 0</c>).</param>
+        /// <param name="tickets">Tickets to attach to the booking.</param>
+        /// <param name="payment">Optional payment; <c>PaymentStatus</c> becomes true when the amount covers <c>TotalAmount</c>.</param>
+        /// <returns><c>true</c> after commit; <c>false</c> on any failure (trip not found, not enough <c>AvailableSeats</c>, database error). Errors go to the Windows Event Log and the transaction is rolled back.</returns>
         public static async Task<bool> SaveBookingWithTicketsAndPaymentAsync(Bookings booking,List<Tickets> tickets,Payments payment)
         {
             try

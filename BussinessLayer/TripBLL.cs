@@ -55,6 +55,8 @@ namespace BussinessLayer
         public static Task<List<Trip_IDName>> GetNationalTripsName() => TripDLL.GetNationalTripsName();
 
 
+        /// <summary>Returns all trips as <c>TripDTO</c> (route name, bus, creator and times flattened to strings).</summary>
+        /// <returns>The trip list.</returns>
         public static List<TripDTO> GetTripDTOs() => TripDLL.GetAllDTOTrips();
         public static async Task<TripDTO> GetTripDTOByName(string TripName) => await TripDLL.GetTripDTOByName(TripName);
 
@@ -62,6 +64,9 @@ namespace BussinessLayer
         // Get trip by ID
         public static Task<Trips?> GetTripByID(int tripID) => TripDLL.GetTripByID(tripID);
 
+        /// <summary>Resolves a trip id from its name.</summary>
+        /// <param name="tripName">Trip name.</param>
+        /// <returns>The id, or 0 when not found.</returns>
         public static Task<int> GetTripIDByName(string tripName) => TripDLL.GetTripIDByName(tripName);
 
         // Get trip by ID

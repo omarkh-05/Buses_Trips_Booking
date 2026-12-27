@@ -1,0 +1,5 @@
+<map id="BussinessLayer.IBookingsBLL" name="BussinessLayer.IBookingsBLL">
+<area shape="rect" id="Node000001" title="Contract of the booking business service used by the REST controller." alt="" coords="11,5,241,151"/>
+<area shape="rect" id="Node000002" href="$classBussinessLayer_1_1BookingsBLL.html" title="Business rules for bookings: pricing, ownership checks, customer statistics and transactional saving." alt="" coords="5,199,247,704"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="129,164,129,199,123,199,123,164"/>
+</map>

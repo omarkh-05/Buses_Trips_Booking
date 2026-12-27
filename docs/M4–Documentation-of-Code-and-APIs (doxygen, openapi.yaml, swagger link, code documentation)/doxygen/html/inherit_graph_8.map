@@ -1,0 +1,5 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$interfaceBussinessLayer_1_1IBookingsBLL.html" title="Contract of the booking business service used by the REST controller." alt="" coords="5,5,219,31"/>
+<area shape="rect" id="Node000001" href="$classBussinessLayer_1_1BookingsBLL.html" title="Business rules for bookings: pricing, ownership checks, customer statistics and transactional saving." alt="" coords="267,5,476,31"/>
+<area shape="poly" id="edge3_Node000000_Node000001" title=" " alt="" coords="232,15,267,15,267,21,232,21"/>
+</map>

@@ -1,0 +1,32 @@
+# Doxygen configuration - Buses Trips Booking (M4)
+# Run from the repository root:  doxygen docs/M4-Code-Documentation/Doxyfile
+PROJECT_NAME           = "Buses Trips Booking"
+PROJECT_BRIEF          = "Code documentation (XML comments) - M4"
+OUTPUT_DIRECTORY       = docs/M4-Code-Documentation/doxygen
+CREATE_SUBDIRS         = NO
+INPUT                  = BusBookingRestApi BussinessLayer DataLayer ModelsLayer docs/M4-Code-Documentation/MAINPAGE.md
+USE_MDFILE_AS_MAINPAGE = docs/M4-Code-Documentation/MAINPAGE.md
+FILE_PATTERNS          = *.cs *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */obj/* */bin/* */Migrations/* *.Designer.cs */wwwroot/* */Properties/*
+INPUT_ENCODING         = UTF-8
+OPTIMIZE_OUTPUT_JAVA   = YES
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = YES
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HTML_OUTPUT            = html
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+HAVE_DOT               = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+UML_LOOK               = YES
+CALL_GRAPH             = NO
+WARN_IF_UNDOCUMENTED   = NO
+WARN_LOGFILE           = docs/M4-Code-Documentation/doxygen-warnings.log
+QUIET                  = YES

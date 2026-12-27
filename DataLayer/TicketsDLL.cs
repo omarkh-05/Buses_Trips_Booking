@@ -143,6 +143,9 @@ namespace DataLayer
         }
 
 
+        /// <summary>Reads the seat numbers of all tickets booked on a trip.</summary>
+        /// <param name="tripId">Trip id.</param>
+        /// <returns>Seat numbers; <c>null</c> if a database error occurs (the error is logged).</returns>
         public static async Task<List<byte>> AllBookedSeats(int tripId)
         {
             try

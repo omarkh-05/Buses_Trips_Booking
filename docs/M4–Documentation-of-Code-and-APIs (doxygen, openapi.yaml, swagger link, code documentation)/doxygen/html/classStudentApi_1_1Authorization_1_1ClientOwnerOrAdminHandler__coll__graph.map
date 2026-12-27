@@ -1,0 +1,5 @@
+<map id="StudentApi.Authorization.ClientOwnerOrAdminHandler" name="StudentApi.Authorization.ClientOwnerOrAdminHandler">
+<area shape="rect" id="Node000001" title="Authorization handler for the ClientOwnerOrAdmin policy: succeeds for Admins or for the owner of the ..." alt="" coords="29,148,237,228"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,260,100"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="135,113,135,148,130,148,130,113"/>
+</map>

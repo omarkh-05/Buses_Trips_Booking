@@ -1,0 +1,25 @@
+var classModelsLayer_1_1Bookings =
+[
+    [ "AdultCount", "classModelsLayer_1_1Bookings.html#a4b0e07dba505495385514e91e5134c3b", null ],
+    [ "BookingID", "classModelsLayer_1_1Bookings.html#a98d1904ad13f5405666f4ddb282ef6eb", null ],
+    [ "ChildCount", "classModelsLayer_1_1Bookings.html#a9a39b1076ce994ee8d3a3b271f1b8387", null ],
+    [ "Class", "classModelsLayer_1_1Bookings.html#a612ba7068d5e48a258dddb5fbeaedbbc", null ],
+    [ "CreatedAt", "classModelsLayer_1_1Bookings.html#a0b4aff5c3516322b00b9b75ae9b9d816", null ],
+    [ "CreatedBy", "classModelsLayer_1_1Bookings.html#ae01f0c9dee3f93238b3ed72275f7c65a", null ],
+    [ "CreatedByUser", "classModelsLayer_1_1Bookings.html#ac9ff0548445dfda0aa106c1a300e56c7", null ],
+    [ "Customer", "classModelsLayer_1_1Bookings.html#a0fe49cfb8a44de8f2dd5a685d15a9533", null ],
+    [ "CustomerID", "classModelsLayer_1_1Bookings.html#a3128038a9a3eab6b98f3657707bceb24", null ],
+    [ "DisabledCount", "classModelsLayer_1_1Bookings.html#a14748ed2b8472653f9f98128d89d7115", null ],
+    [ "IsCounted", "classModelsLayer_1_1Bookings.html#a0d84a9a40f3ba1a4f705074d55d222bb", null ],
+    [ "PassengerCount", "classModelsLayer_1_1Bookings.html#a9ae4329980be78acf72317dde94df24b", null ],
+    [ "Payment", "classModelsLayer_1_1Bookings.html#a0ab7b063b2d9be012cbb62c2f414be61", null ],
+    [ "PaymentStatus", "classModelsLayer_1_1Bookings.html#adf409728d95fa27184637521c70e9fc2", null ],
+    [ "PhoneNumber", "classModelsLayer_1_1Bookings.html#acf6a038dd0906d1ef86df8a430f1fd76", null ],
+    [ "Status", "classModelsLayer_1_1Bookings.html#af5969c2111557b473e4a7bc5a50e23b6", null ],
+    [ "Ticket", "classModelsLayer_1_1Bookings.html#a5f26f06aaeb10bfe84c378e94264591b", null ],
+    [ "TotalAmount", "classModelsLayer_1_1Bookings.html#a7723615ef81d3e3703a12e4205dea339", null ],
+    [ "TravelDate", "classModelsLayer_1_1Bookings.html#a8230c4131e1546af409101cec6d28dec", null ],
+    [ "TravelType", "classModelsLayer_1_1Bookings.html#a6c492050ee4801b41746f003175bbc68", null ],
+    [ "Trip", "classModelsLayer_1_1Bookings.html#a5780f3395d861436f23ee8e8f19384da", null ],
+    [ "TripID", "classModelsLayer_1_1Bookings.html#a7f97619bd9f5b9321baa110bf8c7dbde", null ]
+];

@@ -1,0 +1,27 @@
+var Program_8cs =
+[
+    [ "AddAuthentication", "Program_8cs.html#a7b2bc4c41ab1f801b53d7330af1fdf7e", null ],
+    [ "AddAuthorization", "Program_8cs.html#a47cc1741160f0c60c8e0de31cd916621", null ],
+    [ "AddControllers", "Program_8cs.html#abc3694a0e15618f2499e5a540264f833", null ],
+    [ "AddCors", "Program_8cs.html#a357db714d0e2ad7329aa992dfeb7a0bf", null ],
+    [ "AddRateLimiter", "Program_8cs.html#a8de0cf2ac8c550676cbb7c53b788372a", null ],
+    [ "AddScoped< IAuthService, AuthServiceBLL >", "Program_8cs.html#a8e694c1c816613d5ccbd56d7b58e79ef", null ],
+    [ "AddScoped< IBookingsBLL, BookingsBLL >", "Program_8cs.html#a6c29228b9e651d559b8f924cdb4b6f3e", null ],
+    [ "AddScoped< ICustomersBLL, CustomersBLL >", "Program_8cs.html#a8835688b6fb4ff3a54a67130f4f0fdca", null ],
+    [ "AddSingleton< IAuthorizationHandler, ClientOwnerOrAdminHandler >", "Program_8cs.html#ad7658dfe9aa764b5193087d3a23c0a0c", null ],
+    [ "AddSwaggerGen", "Program_8cs.html#ad79a697c0b4c12df3265eec72e24addf", null ],
+    [ "if", "Program_8cs.html#af2d0c02efe3fbc2d94e5b6e316777c4d", null ],
+    [ "if", "Program_8cs.html#a79a944c7f0e25196ca3c5a8638b919b9", null ],
+    [ "if", "Program_8cs.html#a556506fa28b2b314ea0e7746450ad5a0", null ],
+    [ "MapControllers", "Program_8cs.html#a9e2ee3170aa6279b68eefd1651f7d96c", null ],
+    [ "Run", "Program_8cs.html#aaa3dbf02e269c3ef7e8546d290c6b3dd", null ],
+    [ "Use", "Program_8cs.html#af7945db4315319b7ff50a68cae43442b", null ],
+    [ "UseAuthentication", "Program_8cs.html#a6435d8beeff4999dc0b0c6d60a86a4e2", null ],
+    [ "UseAuthorization", "Program_8cs.html#af6f72d752b2e73aa0292f74bd13237ab", null ],
+    [ "UseCors", "Program_8cs.html#aafc11ef6f66729e90a3f4dc5991365da", null ],
+    [ "UseRateLimiter", "Program_8cs.html#ac3cbd287cb5d921884f5b4f88acc92ef", null ],
+    [ "UseStaticFiles", "Program_8cs.html#a906a3ce545279a7a73941f1d7b64d7cf", null ],
+    [ "app", "Program_8cs.html#a7b225fcb720e4d5ed2bbf60e28a25e6d", null ],
+    [ "builder", "Program_8cs.html#a2f78352277081c620fd4cf92a5ce15e5", null ],
+    [ "secretKey", "Program_8cs.html#af5e732acac75f2de122dfedaba997c46", null ]
+];

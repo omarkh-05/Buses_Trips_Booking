@@ -22,6 +22,7 @@ namespace BussinessLayer
         Customers? GetCustomerForLogin(string phoneNumber, string password);
         bool Save();
     }
+    /// <summary>Business operations on customers, delegating persistence to <c>CustomersDLL</c>.</summary>
     public class CustomersBLL : ICustomersBLL
     {
         private enum enMode { AddMode = 1, UpdateMode = 2 };
@@ -64,6 +65,10 @@ namespace BussinessLayer
             return CustomersDLL.Update(_customer);
         }
 
+        /// <summary>Saves an optional new profile image and then persists the customer.</summary>
+        /// <param name="customer">Customer with the new field values.</param>
+        /// <param name="imageFile">Optional image (.jpg, .jpeg, .png, .gif, .webp; max 5 MB).</param>
+        /// <returns><c>false</c> if the image is rejected or saving fails; otherwise the result of the database update.</returns>
         public async Task<bool> UpdateProfileWithImage(Customers customer, IFormFile? imageFile)
         {
             if (imageFile != null)
@@ -83,6 +88,9 @@ namespace BussinessLayer
             return CustomersDLL.Update(customer); // تستخدم الدالة الموجودة لديك
         }
 
+        /// <summary>Persists the customer's refresh-token hash, expiry and revocation time.</summary>
+        /// <param name="customers">Customer carrying the token fields.</param>
+        /// <returns><c>true</c> when the update succeeded.</returns>
         public bool UpdateRefreshToken(Customers customers)
         {
             return CustomersDLL.Update(customers);
@@ -101,12 +109,18 @@ namespace BussinessLayer
         }
 
         // GET BY ID
+        /// <summary>Finds a customer by id.</summary>
+        /// <param name="customerID">Customer id.</param>
+        /// <returns>The customer, or <c>null</c> if not found.</returns>
         public Task<Customers?> GetCustomerByID(int customerID)
         {
             return CustomersDLL.GetCustomerByID(customerID);
         }
 
         // GET BY Phone Number
+        /// <summary>Finds a customer by phone number (used by login, registration and token refresh).</summary>
+        /// <param name="phoneNumber">Phone number.</param>
+        /// <returns>The customer, or <c>null</c> if not found.</returns>
         public Task<Customers?> GetGetCustomerByPhoneNumber(string phoneNumber)
         {
             return CustomersDLL.GetCustomerByPhoneNumber(phoneNumber);

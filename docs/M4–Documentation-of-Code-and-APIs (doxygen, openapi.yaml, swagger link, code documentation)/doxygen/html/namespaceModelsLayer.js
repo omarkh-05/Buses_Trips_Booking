@@ -1,0 +1,27 @@
+var namespaceModelsLayer =
+[
+    [ "Api_DTO_S", "namespaceModelsLayer_1_1Api__DTO__S.html", "namespaceModelsLayer_1_1Api__DTO__S" ],
+    [ "Auth", "namespaceModelsLayer_1_1Auth.html", "namespaceModelsLayer_1_1Auth" ],
+    [ "BookingResponseDTO", "classModelsLayer_1_1BookingResponseDTO.html", "classModelsLayer_1_1BookingResponseDTO" ],
+    [ "Bookings", "classModelsLayer_1_1Bookings.html", "classModelsLayer_1_1Bookings" ],
+    [ "BooksDTO", "classModelsLayer_1_1BooksDTO.html", "classModelsLayer_1_1BooksDTO" ],
+    [ "Buses", "classModelsLayer_1_1Buses.html", "classModelsLayer_1_1Buses" ],
+    [ "CalculateTotalTripAmount", "classModelsLayer_1_1CalculateTotalTripAmount.html", "classModelsLayer_1_1CalculateTotalTripAmount" ],
+    [ "Cities", "classModelsLayer_1_1Cities.html", "classModelsLayer_1_1Cities" ],
+    [ "CompleteBookingDTO", "classModelsLayer_1_1CompleteBookingDTO.html", "classModelsLayer_1_1CompleteBookingDTO" ],
+    [ "Countries", "classModelsLayer_1_1Countries.html", "classModelsLayer_1_1Countries" ],
+    [ "CustomerDTOForLogin", "classModelsLayer_1_1CustomerDTOForLogin.html", "classModelsLayer_1_1CustomerDTOForLogin" ],
+    [ "Customers", "classModelsLayer_1_1Customers.html", "classModelsLayer_1_1Customers" ],
+    [ "CustomersCountries", "classModelsLayer_1_1CustomersCountries.html", "classModelsLayer_1_1CustomersCountries" ],
+    [ "Drivers", "classModelsLayer_1_1Drivers.html", "classModelsLayer_1_1Drivers" ],
+    [ "HttpClientHelper", "classModelsLayer_1_1HttpClientHelper.html", "classModelsLayer_1_1HttpClientHelper" ],
+    [ "Payments", "classModelsLayer_1_1Payments.html", "classModelsLayer_1_1Payments" ],
+    [ "RoutePrices", "classModelsLayer_1_1RoutePrices.html", "classModelsLayer_1_1RoutePrices" ],
+    [ "Routes", "classModelsLayer_1_1Routes.html", "classModelsLayer_1_1Routes" ],
+    [ "Tickets", "classModelsLayer_1_1Tickets.html", "classModelsLayer_1_1Tickets" ],
+    [ "Trip_IDName", "classModelsLayer_1_1Trip__IDName.html", "classModelsLayer_1_1Trip__IDName" ],
+    [ "TripDTO", "classModelsLayer_1_1TripDTO.html", "classModelsLayer_1_1TripDTO" ],
+    [ "Trips", "classModelsLayer_1_1Trips.html", "classModelsLayer_1_1Trips" ],
+    [ "TripTimes", "classModelsLayer_1_1TripTimes.html", "classModelsLayer_1_1TripTimes" ],
+    [ "Users", "classModelsLayer_1_1Users.html", "classModelsLayer_1_1Users" ]
+];

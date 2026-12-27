@@ -20,6 +20,9 @@ namespace BussinessLayer
             return TicketsDLL.GetTicketByID(ticketID);
         }
 
+        /// <summary>Gets the tickets of a booking as DTOs.</summary>
+        /// <param name="bookingId">Booking id.</param>
+        /// <returns>List of <c>TicketsDTO</c>.</returns>
         public static Task<List<TicketsDTO>> GetTicketByBookingId(int bookingId)
         {
             return TicketsDLL.GetTicketByBookingId(bookingId);
@@ -31,6 +34,9 @@ namespace BussinessLayer
             return await TicketsDLL.SaveTicketsAsync(bookingId, tripId, tickets);
         }
 
+        /// <summary>Business wrapper returning the booked seat numbers of a trip.</summary>
+        /// <param name="tripId">Trip id.</param>
+        /// <returns>Seat numbers (see <c>TicketsDLL.AllBookedSeats</c>).</returns>
         public static async Task<List<byte>> AllBookedSeats(int tripId) => await TicketsDLL.AllBookedSeats(tripId);
         
 

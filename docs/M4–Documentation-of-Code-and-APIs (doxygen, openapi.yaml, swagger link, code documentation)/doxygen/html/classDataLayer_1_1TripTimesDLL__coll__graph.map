@@ -1,0 +1,7 @@
+<map id="DataLayer.TripTimesDLL" name="DataLayer.TripTimesDLL">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,548,221,633"/>
+<area shape="rect" id="Node000002" href="$classDataLayer_1_1AppDbContext.html" title=" " alt="" coords="24,120,203,485"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="116,486,116,532,111,532,111,486"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="72,5,155,71"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="116,85,116,120,111,120,111,85"/>
+</map>

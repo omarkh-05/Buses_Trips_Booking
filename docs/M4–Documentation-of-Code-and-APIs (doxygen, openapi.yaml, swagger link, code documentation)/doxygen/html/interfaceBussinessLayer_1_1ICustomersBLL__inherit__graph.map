@@ -1,0 +1,5 @@
+<map id="BussinessLayer.ICustomersBLL" name="BussinessLayer.ICustomersBLL">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,263,271"/>
+<area shape="rect" id="Node000002" href="$classBussinessLayer_1_1CustomersBLL.html" title="Business operations on customers, delegating persistence to CustomersDLL." alt="" coords="5,319,263,664"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="137,284,137,318,131,318,131,284"/>
+</map>
